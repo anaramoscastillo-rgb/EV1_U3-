@@ -1,0 +1,67 @@
+<div class="container mt-4">
+	<button type="button" class="btn btn-secondary position-fixed top-0 end-0 m-3 shadow" (click)="goBack()">
+		<i class="bi bi-arrow-left me-1"></i>
+		Regresar
+	</button>
+	<div class="text-center mb-4">
+		<h2 class="title-background">Establecimientos</h2>
+		<p class="text-muted">Acciones relacionadas con establecimientos</p>
+	</div>
+
+	<div class="row row-cols-1 row-cols-md-2 g-4">
+		<div class="col">
+			<div class="card h-100 border-0 text-center hover-card hover-card-danger">
+				<div class="card-body d-flex flex-column justify-content-center align-items-center">
+					<i class="bi bi-building fs-1 mb-3 text-danger"></i>
+					<h5 class="card-title">Registrar Establecimiento</h5>
+					<p class="card-text text-muted">Agregar un nuevo establecimiento al sistema.</p>
+					<a routerLink="/registrar-establecimiento" class="btn btn-danger mt-auto">Ir <i class="bi bi-arrow-right"></i></a>
+				</div>
+			</div>
+		</div>
+
+		<div class="col">
+			<div class="card h-100 border-0 text-center hover-card hover-card-secondary">
+				<div class="card-body d-flex flex-column justify-content-center align-items-center">
+					<i class="bi bi-list-ul fs-1 mb-3 text-secondary"></i>
+					<h5 class="card-title">Listado de Establecimientos</h5>
+					<p class="card-text text-muted">Ver los establecimientos registrados.</p>
+					<a routerLink="/listar-establecimiento" class="btn btn-secondary mt-auto">Ir <i class="bi bi-arrow-right"></i></a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+	<!-- Generador de QR rápido -->
+	<div class="card mt-4 p-3 shadow-sm">
+		<h5 class="mb-2">🔖 Generador de QR rápido</h5>
+		<p class="text-muted small">Selecciona un establecimiento y escribe el número para generar un QR (prefijo: inicial del identificador).</p>
+
+		<div class="d-flex gap-2 align-items-center mb-2">
+			<label class="me-2 mb-0">Establecimiento:</label>
+			<select class="form-select w-auto" [(ngModel)]="selectedEstId" name="selectedEstId" (ngModelChange)="onSelectEstablecimiento($event)">
+				<option [ngValue]="null">-- Selecciona --</option>
+				<option *ngFor="let e of establecimientos" [value]="e._id || e.identificador">{{ e.nombre }} ({{ e.identificador || e._id }})</option>
+			</select>
+		</div>
+
+		<div *ngIf="selectedEst" class="d-flex gap-2 align-items-center">
+			<label class="me-2 mb-0">Prefijo:</label>
+			<div class="fw-bold fs-5 me-3">{{ (selectedEst.identificador || '')?.toString().charAt(0)?.toUpperCase() }}</div>
+
+			<label class="me-2 mb-0">Número:</label>
+			<input type="number" min="0" class="form-control w-auto" [(ngModel)]="qrNumber" name="qrNumber" />
+
+			<button class="btn btn-primary ms-2" (click)="generarQR()" [disabled]="!selectedEst || (qrNumber===null)">Generar QR</button>
+			<button *ngIf="qrImageUrl" class="btn btn-outline-secondary ms-2" (click)="copiarUrl()">Copiar URL</button>
+		</div>
+
+		<div class="mt-3">
+			<div *ngIf="qrImageUrl">
+				<img [src]="qrImageUrl" alt="QR" />
+				<p class="small mt-2 text-break">URL: <a [href]="targetUrl" target="_blank">{{ targetUrl }}</a></p>
+			</div>
+		</div>
+	</div>
+</div>
